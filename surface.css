@@ -1,0 +1,98 @@
+/* Table, window light, paper, photo and candlelight.
+   The three textures are drawn as SVG; snow.js bakes them to bitmaps once so nothing re-runs a filter. */
+:root{
+  --table:#c5cccd; --paper:#f7f5ef; --ink:#17254f;
+  --wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1320' height='1600' viewBox='0 0 1320 1600'%3E%3Cdefs%3E%3Cfilter id='r0' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0060 .0009' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f0' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='30'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='r1' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0093 .0009' numOctaves='2' seed='10'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f1' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='31'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='r2' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0099 .0009' numOctaves='2' seed='17'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f2' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='12'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='32'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='r3' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0075 .0009' numOctaves='2' seed='24'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f3' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='17'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='33'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='r4' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0093 .0009' numOctaves='2' seed='31'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f4' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='22'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='34'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='r5' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0065 .0009' numOctaves='2' seed='38'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .05 .02 .13 .02 .06 .16 .03 .1 .02 .14 .05 .18 .03 .08 .02 .16 .04 .12 .02 .07 .15 .03 .09 0'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cfilter id='f5' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.24 .0035' numOctaves='3' seed='27'/%3E%3CfeColorMatrix values='0 0 0 0 .38 0 0 0 0 .37 0 0 0 0 .35 .46 0 0 0 -.165' result='f'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .004' numOctaves='1' seed='35'/%3E%3CfeDisplacementMap in='f' scale='26' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/defs%3E%3Cpath fill='%23c8cdcc' d='M0 0h214v1600h-214z'/%3E%3Cpath filter='url(%23r0)' d='M0 0h214v1600h-214z'/%3E%3Cpath filter='url(%23f0)' d='M0 0h214v1600h-214z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M1 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M209 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M212.8 0h1.8v1600h-1.8z'/%3E%3Cpath fill='%23cfd3d1' d='M214 0h236v1600h-236z'/%3E%3Cpath filter='url(%23r1)' d='M214 0h236v1600h-236z'/%3E%3Cpath filter='url(%23f1)' d='M214 0h236v1600h-236z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M215 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M445 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M448.8 0h1.8v1600h-1.8z'/%3E%3Cpath fill='%23c3c9c9' d='M450 0h198v1600h-198z'/%3E%3Cpath filter='url(%23r2)' d='M450 0h198v1600h-198z'/%3E%3Cpath filter='url(%23f2)' d='M450 0h198v1600h-198z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M451 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M643 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M646.8 0h1.8v1600h-1.8z'/%3E%3Cpath fill='%23cbd0ce' d='M648 0h232v1600h-232z'/%3E%3Cpath filter='url(%23r3)' d='M648 0h232v1600h-232z'/%3E%3Cpath filter='url(%23f3)' d='M648 0h232v1600h-232z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M649 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M875 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M878.8 0h1.8v1600h-1.8z'/%3E%3Cpath fill='%23c5cccb' d='M880 0h208v1600h-208z'/%3E%3Cpath filter='url(%23r4)' d='M880 0h208v1600h-208z'/%3E%3Cpath filter='url(%23f4)' d='M880 0h208v1600h-208z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M881 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M1083 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M1086.8 0h1.8v1600h-1.8z'/%3E%3Cpath fill='%23ced2cf' d='M1088 0h232v1600h-232z'/%3E%3Cpath filter='url(%23r5)' d='M1088 0h232v1600h-232z'/%3E%3Cpath filter='url(%23f5)' d='M1088 0h232v1600h-232z'/%3E%3Cpath fill='%23fff' fill-opacity='.3' d='M1089 0h1.4v1600h-1.4z'/%3E%3Cpath fill='%234d5a60' fill-opacity='.13' d='M1315 0h4v1600h-4z'/%3E%3Cpath fill='%2339464d' fill-opacity='.5' d='M1318.8 0h1.8v1600h-1.8z'/%3E%3C/svg%3E");
+  --tooth:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='345' viewBox='0 0 520 345' preserveAspectRatio='none'%3E%3Cfilter id='t' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3CfeDiffuseLighting surfaceScale='.11' diffuseConstant='1.13' lighting-color='%23fdfbf5'%3E%3CfeDistantLight azimuth='235' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Cfilter id='m' x='0' y='0' width='1' height='1' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.016' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .43 0 0 0 0 .4 .13 0 0 0 -.045'/%3E%3C/filter%3E%3Cpath filter='url(%23t)' d='M0 0h520v345H0z'/%3E%3Cpath filter='url(%23m)' d='M0 0h520v345H0z'/%3E%3Cg fill='none' stroke-width='.6'%3E%3Cpath stroke='%238d8577' stroke-opacity='.13' d='M206 232q2.9 5.4 0.9 9.7M45 149q6.6 -1.3 7.9 -4.4M162 81q-5.9 -1.6 -13.9 -4.8M133 125q-7.4 -5.2 -10.7 -9.4M224 168q2.5 -8.3 4.5 -14.3M384 127q-2.5 7.1 -5.1 9.1M72 216q0.3 -7.4 5.6 -14.2M392 195q5.6 3.3 5.7 9.8M399 296q-10.2 1.0 -14.5 6.0M415 21q3.1 3.6 5.3 5.3M470 202q-1.7 -4.9 -2.7 -6.9M494 268q5.3 -0.0 7.2 -2.9M327 344q-2.6 4.5 -6.3 13.2M73 175q0.3 0.4 4.9 -1.6M137 233q-2.1 4.5 -9.2 11.7M130 104q-5.5 3.6 -9.3 6.8M231 176q3.7 4.7 2.1 6.1M104 223q2.7 -2.7 7.2 -6.3M294 153q-2.8 3.5 -3.7 8.1M40 79q0.3 8.6 -0.2 16.4M79 28q4.1 -3.1 14.2 -0.2M283 49q3.4 0.0 7.1 1.2M493 119q0.3 -7.4 1.1 -13.8M114 34q8.9 1.0 15.5 -3.8M50 59q2.6 7.7 5.4 9.7M259 202q5.9 5.3 8.0 9.1M34 270q-2.7 2.4 -7.7 3.8M501 80q-2.8 9.9 -4.2 14.6M313 249q-6.9 -1.5 -11.5 -5.5M182 248q7.7 -2.1 12.9 -5.6M121 75q-4.0 5.2 -7.7 13.1M497 165q5.4 -2.0 12.1 -7.2M94 10q8.5 -2.9 12.0 -6.8M360 138q-4.2 7.7 -3.3 11.1M183 276q4.0 2.4 6.6 5.0'/%3E%3Cpath stroke='%23fff' stroke-opacity='.8' d='M139 223q1.1 0.2 4.0 5.9M239 93q-1.8 6.3 1.5 12.5M496 285q2.1 8.6 7.4 12.3M432 134q-4.2 1.9 -4.7 5.4M302 205q-3.0 -1.1 -11.1 -1.7M337 111q-3.2 2.4 -8.9 7.7M354 216q1.1 2.5 -3.7 5.7M180 26q4.6 0.4 7.0 2.8M403 255q-0.9 -5.1 -5.0 -9.7M7 24q-6.8 1.6 -9.1 2.6M483 323q0.1 -3.5 0.2 -9.9M368 284q1.0 -1.7 4.8 -2.7M56 5q-4.2 -3.7 -5.3 -6.1M341 147q-0.4 -0.9 -0.4 -5.6M23 227q-1.5 -6.6 -0.0 -8.1M405 107q4.6 -2.0 6.1 0.1M357 197q-0.1 2.6 -0.5 10.3M368 32q5.3 0.9 11.4 0.3M171 155q7.3 1.2 12.0 0.0M175 11q-1.1 -0.6 -6.2 4.0M309 30q3.8 -5.2 8.6 -9.3M36 23q0.9 -0.4 3.0 -6.1M58 141q8.9 -7.9 12.1 -10.5M73 272q10.4 -1.0 15.6 0.5M180 57q-8.4 3.7 -14.1 1.6M337 177q2.4 -6.2 2.2 -16.1M287 324q-2.2 -7.8 -5.5 -11.5M441 93q-4.7 2.2 -7.8 5.8M304 105q-6.3 -5.6 -6.7 -5.5M192 74q3.2 2.9 3.6 4.7M417 184q2.9 -0.3 5.4 3.2M248 137q3.5 -1.9 3.3 -4.1M493 27q-0.9 3.7 -7.0 11.7M24 179q-4.6 4.7 -10.6 4.8M148 206q-1.7 6.3 -0.2 9.7'/%3E%3C/g%3E%3C/svg%3E");
+  --sun:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cg fill='%23fffaf0'%3E%3Cfilter id='b0' x='-.2' y='-.3' width='1.4' height='1.6'%3E%3CfeGaussianBlur stdDeviation='7'/%3E%3C/filter%3E%3Cpath filter='url(%23b0)' fill-opacity='0.62' d='M208 -45L508 -87 564 224 264 266zM538 -91L838 -133 894 178 594 220z'/%3E%3Cfilter id='b1' x='-.2' y='-.3' width='1.4' height='1.6'%3E%3CfeGaussianBlur stdDeviation='12'/%3E%3C/filter%3E%3Cpath filter='url(%23b1)' fill-opacity='0.55' d='M270 300L570 258 626 569 326 611zM600 254L900 212 956 523 656 565z'/%3E%3Cfilter id='b2' x='-.2' y='-.3' width='1.4' height='1.6'%3E%3CfeGaussianBlur stdDeviation='18'/%3E%3C/filter%3E%3Cpath filter='url(%23b2)' fill-opacity='0.45' d='M332 645L632 603 688 914 388 956zM662 599L962 557 1018 868 718 910z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------- the table: washed boards that scroll with everything lying on them ---------- */
+body{position:relative;background:var(--wood) 50% 0/1320px 1600px var(--table)}
+/* the light is always 1600px tall but cut to the page, so it can never make the page scroll */
+.window{position:absolute;inset:0;overflow:hidden}
+.window .light,.window #snow,.window::before{inset:0 0 auto;height:1600px}
+.light{inset:0;filter:none;transform:none;opacity:1;will-change:auto;transition:opacity 1.4s;background:var(--sun) 50% 0/max(100%,900px) 1300px no-repeat}
+.window::before{content:"";position:absolute;background:linear-gradient(115deg,#5b748300 30%,#4a64732e)}
+/* the same light, barely there, falling over whatever lies on the table */
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;transition:opacity 1.4s;background:var(--sun) 50% 0/max(100%,900px) 1300px no-repeat}
+
+/* ---------- writing paper ---------- */
+/* each flap shares one sheet of texture: strip n shows its own seventh of it, so nothing repeats or breaks */
+.strip{--n:0;--even:var(--shade)}
+.strip .strip{--n:1;--odd:var(--shade);--even:inherit}
+.strip .strip .strip{--n:2;--even:var(--shade);--odd:inherit}
+.strip .strip .strip .strip{--n:3;--odd:var(--shade);--even:inherit}
+.strip .strip .strip .strip .strip{--n:4;--even:var(--shade);--odd:inherit}
+.strip .strip .strip .strip .strip .strip{--n:5;--odd:var(--shade);--even:inherit}
+.strip .strip .strip .strip .strip .strip .strip{--n:6;--even:var(--shade);--odd:inherit}
+.strip{--from:var(--odd,var(--shade));--to:var(--even)}
+.strip .strip{--from:var(--even);--to:var(--odd)}
+.strip .strip .strip{--from:var(--odd);--to:var(--even)}
+.strip .strip .strip .strip{--from:var(--even);--to:var(--odd)}
+.strip .strip .strip .strip .strip{--from:var(--odd);--to:var(--even)}
+.strip .strip .strip .strip .strip .strip{--from:var(--even);--to:var(--odd)}
+.strip .strip .strip .strip .strip .strip .strip{--from:var(--odd);--to:var(--even)}
+
+.face{background:var(--tooth) 0 0/100% 100% var(--paper);box-shadow:inset 1px 0 #fffffff0,inset -1px 0 #8a857a59}
+.strip>.face{background-size:100% 700%;background-position:0 calc(var(--n)*100%/6)}
+#top .front,#bot .back{background-position-y:calc(100% - var(--n)*100%/6)}
+
+/* bends shade smoothly from one strip into the next */
+.strip>.face::after{--way:to bottom;opacity:1;will-change:transform;background:linear-gradient(var(--way),rgb(52 58 66/var(--from,0)),rgb(52 58 66/var(--to,0)))}
+#top .front::after,#bot .back::after{--way:to top}
+
+/* the creases: the page dips into each fold, so its upper slope turns from the light and its lower slope catches it */
+#mid .front{background:
+  linear-gradient(#5c584f40,#fffffff2 1px,#ffffff80 4px,#fff0 26px),
+  linear-gradient(to top,#4d4b4859,#6a675f33 1.5px,#6a675f1c 9px,#6a675f00 42px),
+  var(--tooth) 60% 40%/104% 108% var(--paper)}
+#top>.strip>.front{background:linear-gradient(to top,#4d4b4859,#6a675f33 1.5px,#6a675f1c 9px,#6a675f00 42px),var(--tooth) 0 100%/100% 700% var(--paper)}
+#bot>.strip>.front{background:linear-gradient(#5c584f40,#fffffff2 1px,#ffffff80 4px,#fff0 26px),var(--tooth) 0 0/100% 700% var(--paper)}
+
+/* candle colour soaks into the sheet underneath the ink, so the writing stays crisp */
+.face::before{content:"";position:absolute;inset:0;background:#ffc67c;opacity:0;transition:opacity 1.4s}
+.night .face::before{opacity:.52}
+
+/* paper on wood: a tight contact line, a near shadow and a wide soft one */
+#paperShadow{background:#2b363c66;box-shadow:1px 1px 2px #1f2a3080,3px 5px 9px #26343c4d,9px 18px 38px #26343c47}
+
+.writing{color:var(--ink)}
+.back .writing{opacity:.075}
+
+/* ---------- instant photo ---------- */
+.side{border-radius:3px;background:linear-gradient(135deg,#fff,#f3f3f0);
+  box-shadow:inset 1px 1px #fff,inset -1px -1px #c9c9c3,.6px 1px 0 #b9bab6,1px 2px 2px #1f2a3073,4px 8px 14px #26343c4d,8px 16px 28px #26343c33}
+.reverse{background:linear-gradient(225deg,#f1f0eb,#e4e3dd)}
+.print::after{box-shadow:inset 0 1px 2px #0006,inset 0 0 0 .5px #0005,inset 0 -1px #fff6;
+  background:linear-gradient(118deg,#ffffff57,#ffffff24 27%,#fff0 27.6% 52%,#ffffff17 53% 63%,#fff0 64%)}
+
+/* ---------- tealight ---------- */
+#candle svg{box-shadow:1px 2px 3px #1f2a3099,4px 8px 12px #26343c66,8px 15px 24px #26343c33}
+
+#candle span{min-width:133px;text-align:center}             /* the candle stays put when its label changes */
+
+/* ---------- candlelight ---------- */
+/* below the paper: the table falls into the dark away from the flame */
+.window::after{content:"";position:fixed;inset:0;opacity:0;transition:opacity 1.4s;
+  background:radial-gradient(circle at 105px calc(100% - 110px),#b8642659,#5a2a1059 80px,#2d160a00 520px),radial-gradient(circle at 105px calc(100% - 110px),#34190a80,#241208bf 260px,#120a08e0 max(760px,60vw),#0b0809f0 max(1200px,95vw))}
+.night .window,.night .window::after{opacity:1}
+.night .light{opacity:.1}
+.night #snow{opacity:0}
+.night #stage::after{opacity:0}
+/* above everything: light thins out with distance, never enough to lose the writing */
+#dusk{background:radial-gradient(circle at var(--cx,105px) var(--cy,86%),#ffb04a3d,#e0802c1f 150px,#8a42140f max(330px,26vw),#35170826 max(620px,50vw),#1e0d064a max(960px,82vw),#0c0607a6 max(1350px,115vw))}
+.night .writing{--ink:#10162e;color:#10162e}
+.night .side p{color:#10162e}
+.night .writing .w{opacity:1!important}
+.night .side{background:linear-gradient(135deg,#fde0b4,#f2cd99)}
+.night .print::after{background:linear-gradient(62deg,#ffc27a38,#ff9d481c 40%,#b4622a14)}
+.night #paperShadow{background:#0a0504a6;box-shadow:1px 1px 3px #050202,7px -5px 14px #05020299,20px -14px 44px #0502028c}
+.night #candle svg{box-shadow:0 0 5px #ffcf8a66,0 0 34px 10px #ff9a3c59,0 0 120px 50px #ff8a2c14}
+.night :is(#hint,#sound,#candle,#keep){color:#f7ead4;text-shadow:0 0 5px #1a0c06,0 0 2px #1a0c06}
+@media (max-width:999px){
+  #candle span{min-width:0}
+  .window::after{background:radial-gradient(circle at 36px 36px,#c9752f59,#6b341459 80px,#2d160a00 380px),radial-gradient(circle at 36px 36px,#34190a80,#241208bf 200px,#120a08e0 600px,#0b0809f0 1000px)}
+  .night #paperShadow{box-shadow:1px 1px 3px #050202,5px 8px 14px #05020299,12px 20px 40px #0502028c}
+}
+@media (prefers-reduced-motion:reduce){.light,#stage::after,.face::before,.window::after{transition:none}}
