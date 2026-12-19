@@ -2,6 +2,10 @@
 (() => {
   const root = document.documentElement, css = getComputedStyle(root);
   const bake = async (name, w, h, type) => {
+    if (window.BAKED) {                                     // already drawn in the published copy
+      if (name !== '--sun') return;
+      const img = new Image(); img.src = BAKED.sun; await img.decode(); return img;
+    }
     const src = css.getPropertyValue(name).trim().replace(/^url\(["']?|["']?\)$/g, '');
     if (!src) return;
     const img = new Image(); img.src = src; await img.decode();
@@ -36,6 +40,7 @@
   let last = performance.now();
   (function fall(now) {
     requestAnimationFrame(fall);
+    if (now - last < 30 || window.inMotion?.()) return;      // slow shadows need no more than 30 pictures a second
     const dt = Math.min(60, Math.max(0, now - last)) / 1000; last = now;
     if (!panes || document.body.classList.contains('night')) return;
     g.globalCompositeOperation = 'source-over';

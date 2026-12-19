@@ -19,28 +19,24 @@ body{position:relative;background:var(--wood) 50% 0/1320px 1600px var(--table)}
 
 /* ---------- writing paper ---------- */
 /* each flap shares one sheet of texture: strip n shows its own seventh of it, so nothing repeats or breaks */
-.strip{--n:0;--even:var(--shade)}
-.strip .strip{--n:1;--odd:var(--shade);--even:inherit}
-.strip .strip .strip{--n:2;--even:var(--shade);--odd:inherit}
-.strip .strip .strip .strip{--n:3;--odd:var(--shade);--even:inherit}
-.strip .strip .strip .strip .strip{--n:4;--even:var(--shade);--odd:inherit}
-.strip .strip .strip .strip .strip .strip{--n:5;--odd:var(--shade);--even:inherit}
-.strip .strip .strip .strip .strip .strip .strip{--n:6;--even:var(--shade);--odd:inherit}
-.strip{--from:var(--odd,var(--shade));--to:var(--even)}
-.strip .strip{--from:var(--even);--to:var(--odd)}
-.strip .strip .strip{--from:var(--odd);--to:var(--even)}
-.strip .strip .strip .strip{--from:var(--even);--to:var(--odd)}
-.strip .strip .strip .strip .strip{--from:var(--odd);--to:var(--even)}
-.strip .strip .strip .strip .strip .strip{--from:var(--even);--to:var(--odd)}
-.strip .strip .strip .strip .strip .strip .strip{--from:var(--odd);--to:var(--even)}
+.strip{--n:0}
+.strip .strip{--n:1}
+.strip .strip .strip{--n:2}
+.strip .strip .strip .strip{--n:3}
+.strip .strip .strip .strip .strip{--n:4}
+.strip .strip .strip .strip .strip .strip{--n:5}
+.strip .strip .strip .strip .strip .strip .strip{--n:6}
 
 .face{background:var(--tooth) 0 0/100% 100% var(--paper);box-shadow:inset 1px 0 #fffffff0,inset -1px 0 #8a857a59}
 .strip>.face{background-size:100% 700%;background-position:0 calc(var(--n)*100%/6)}
 #top .front,#bot .back{background-position-y:calc(100% - var(--n)*100%/6)}
 
 /* bends shade smoothly from one strip into the next */
-.strip>.face::after{--way:to bottom;opacity:1;will-change:transform;background:linear-gradient(var(--way),rgb(52 58 66/var(--from,0)),rgb(52 58 66/var(--to,0)))}
-#top .front::after,#bot .back::after{--way:to top}
+.strip>.face::after{display:none}
+.strip>.face>i{--way:to bottom;position:absolute;inset:0;opacity:0;pointer-events:none;will-change:opacity}
+#top .front>i,#bot .back>i{--way:to top}
+.strip>.face>.near{background:linear-gradient(var(--way),rgb(52 58 66),rgb(52 58 66/0))}
+.strip>.face>.far{background:linear-gradient(var(--way),rgb(52 58 66/0),rgb(52 58 66))}
 
 /* the creases: the page dips into each fold, so its upper slope turns from the light and its lower slope catches it */
 #mid .front{background:
@@ -96,3 +92,6 @@ body{position:relative;background:var(--wood) 50% 0/1320px 1600px var(--table)}
   .night #paperShadow{box-shadow:1px 1px 3px #050202,5px 8px 14px #05020299,12px 20px 40px #0502028c}
 }
 @media (prefers-reduced-motion:reduce){.light,#stage::after,.face::before,.window::after{transition:none}}
+
+/* phones: fewer see-through sheets stacked over the whole screen */
+@media (max-width:999px){.window::before,#stage::after{display:none} .face::before{transition:none} .window #snow{opacity:.45}}

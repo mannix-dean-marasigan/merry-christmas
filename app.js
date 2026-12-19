@@ -32,6 +32,13 @@
   let held = null, placed = false, beside = true, topmost = 64, view = { w: 900, top: -400, bottom: 400 };
   const STRIPS = 7, topStrips = [], botStrips = [];
   const rad = a => a * Math.PI / 180;
+  const BAKED = window.BAKED;          // the published copy comes with its artwork already drawn (see build.cjs)
+  const put = (el, name, value) => {   // only touch the page when a value really changed
+    const was = el.was || (el.was = {});
+    if (was[name] === value) return;
+    was[name] = value;
+    name[0] === '-' ? el.style.setProperty(name, value) : el.style[name] = value;
+  };
 
   const HINTS = {
     front: 'Drag the envelope to turn it over', back: 'Peel off the seal', open: 'Drag the letter out',
@@ -75,6 +82,37 @@
     if (LETTER.signature) add(LETTER.signature, 'sig');
     if (LETTER.ps) add(LETTER.ps);
     return box;
+  }
+
+  // Trade the live drawings for the finished pictures of them.
+  function swap() {
+    const pic = (name, old, id) => {
+      const { src, x, y, w, h } = BAKED.img[name], i = new Image();
+      i.src = src; i.alt = ''; i.draggable = false; i.decoding = 'sync';
+      if (id) i.id = id;
+      i.setAttribute('class', old.getAttribute?.('class') || '');
+      i.style.cssText = `position:absolute;inset:auto;left:${x}px;top:${y}px;width:${w}px;height:${h}px;max-width:none;backface-visibility:hidden`;
+      return i;
+    };
+    const trade = (name, old) => { const i = pic(name, old); old.replaceWith(i); return i; };
+    $('.sealLow').remove();
+    trade('inside', $('.inside'));
+    const pocket = trade('pocket', $('.pocket')), wax = pic('wax', pocket, 'waxMark');
+    wax.style.transform = 'translateZ(12.4px)'; wax.style.pointerEvents = 'none'; pocket.after(wax);
+    trade('flapIn', $('.flapIn'));
+    const out = trade('flapOut', $('.flapOut'));
+    const mark = pic('mark', out, 'peelMark'), seal = pic('seal', out, 'seal');
+    mark.setAttribute('class', ''); seal.setAttribute('class', '');
+    out.after(mark, seal);
+    const address = $('.address');
+    address.replaceChildren(pic('front', document.createElement('i')));
+    if ($('#sprig')) {
+      const old = $('#sprig'), box = document.createElement('div');
+      box.id = 'sprig'; box.className = 'thing'; box.style.filter = 'none';
+      box.append(pic('sprig', document.createElement('i')));
+      const t = THINGS.find(t => t.k === 's');
+      old.replaceWith(box); t.el = box;
+    }
   }
 
   function build() {
@@ -130,6 +168,7 @@
       $('#flower').insertAdjacentHTML('beforeend', art);
     }
 
+    if (BAKED) swap();
     buildPeel();
 
     const text = writing();
@@ -138,7 +177,7 @@
     let size = 24;
     do text.style.fontSize = size + 'px'; while (text.offsetHeight > 345 * 3 && --size >= 15);
     if (text.offsetHeight > 345 * 3) console.warn('The letter is too long for one sheet. Trim it a little.');
-    P = Math.min(345, Math.max(260, Math.ceil(text.offsetHeight / 3)));
+    P = BAKED ? BAKED.P : Math.min(345, Math.max(260, Math.ceil(text.offsetHeight / 3)));
     text.remove();
     text.classList.remove('measure');
     master = text;
@@ -165,6 +204,10 @@
         flip.style.cssText = 'position:absolute;inset:0;transform:scaleY(-1)';   // ink showing faintly through
         slice(flip, offset - .5);
         back.append(flip); strip.append(front, back); parent.append(strip);
+        strip.shades = [front, back].map(f => {                     // two fixed ramps; only their strength changes
+          const near = document.createElement('i'), far = document.createElement('i');
+          near.className = 'near'; far.className = 'far'; f.append(near, far); return [near, far];
+        });
         strips.push(strip); parent = strip;
       }
     });
@@ -190,7 +233,7 @@
   function buildPeel() {
     peel.id = 'peel'; peelShadow.id = 'peelShadow';
     env.append(peelShadow, peel);
-    const art = (top, extra = '') => `<svg viewBox="-55 -55 110 110" style="top:${top}px"><g class="turned"><use href="#sealArt"/>${extra}</g></svg>`;
+    const art = (top, extra = '') => BAKED ? `<div class="turned" style="position:absolute;left:0;top:${top}px;width:110px;height:110px;background:url(${extra ? BAKED.img.under.src : BAKED.img.art.src}) 0 0/100% 100%"></div>` : `<svg viewBox="-55 -55 110 110" style="top:${top}px"><g class="turned"><use href="#sealArt"/>${extra}</g></svg>`;
     let parent = peel;
     for (let i = 0; i < SLICES; i++) {
       const el = document.createElement('div');
@@ -201,30 +244,30 @@
     // the faint mark the adhesive leaves on the paper
     const mark = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     for (const [k, x] of Object.entries({ id: 'peelMark', cx: 280, cy: 196, r: 36, fill: '#5e1020', 'fill-opacity': .16, stroke: '#e9a9b4', 'stroke-opacity': .08 })) mark.setAttribute(k, x);
-    $('#seal').after(mark);
+    if (!BAKED) $('#seal').after(mark);
   }
   function drawPeel() {
     // The slices always curl from their own lower edge, so turn them to face the grabbed edge
     // and turn the picture on them back again.
     if (drawnAt === null || Math.abs(edgeAt - drawnAt) > .15) {
       drawnAt = edgeAt;
-      peel.querySelectorAll('.turned').forEach(g => g.setAttribute('transform', `rotate(${(90 - edgeAt).toFixed(2)})`));
+      peel.querySelectorAll('.turned').forEach(g => BAKED ? g.style.transform = `rotate(${(90 - edgeAt).toFixed(2)}deg)` : g.setAttribute('transform', `rotate(${(90 - edgeAt).toFixed(2)})`));
     }
     const edge = v.peel * (SLICES + 3);              // how far up the loosened edge has travelled
     let before = 0, total = 0;
     slices.forEach((el, i) => {
       total += Math.max(0, Math.min(1, (edge - (SLICES - 1 - i)) / 3)) * 36 * v.curl;
       const a = Math.min(152, total);
-      el.style.transform = `rotateX(${a - before}deg)`;
-      el.firstChild.style.filter = a > 2 ? `brightness(${(1 - .4 * Math.sin(rad(Math.min(90, a)))).toFixed(2)})` : '';
+      put(el, 'transform', `rotateX(${a - before}deg)`);
+      put(el.firstChild, 'filter', a > 2 ? `brightness(${(1 - .4 * Math.sin(rad(Math.min(90, a)))).toFixed(2)})` : '');
       before = a;
     });
     // while it still holds the flap down it rides up and down with it
     const ride = 196 * Math.sin(rad(Math.min(v.flap, 12))) * (1 - Math.min(1, Math.hypot(v.kx, v.ky) / 70));
-    peel.style.transform = `translate3d(${v.kx}px,${v.ky}px,${17 + v.kz + ride}px) rotate(${v.kr + edgeAt - 90}deg)`;
+    put(peel, 'transform', `translate3d(${v.kx}px,${v.ky}px,${17 + v.kz + ride}px) rotate(${v.kr + edgeAt - 90}deg)`);
     const high = v.kz + v.peel * v.curl * 26;
-    peelShadow.style.transform = `translate3d(${v.kx + 3 + high * .22}px,${v.ky + 5 + high * .4}px,${15.5 + ride}px) scale(${1 + high * .004})`;
-    peelShadow.style.opacity = env.classList.contains('peeling') ? Math.max(.25, .8 - high * .007) : 0;
+    put(peelShadow, 'transform', `translate3d(${v.kx + 3 + high * .22}px,${v.ky + 5 + high * .4}px,${15.5 + ride}px) scale(${1 + high * .004})`);
+    put(peelShadow, 'opacity', env.classList.contains('peeling') ? Math.max(.25, .8 - high * .007) : 0);
   }
 
   /* ---------- drawing ---------- */
@@ -255,26 +298,27 @@
 
   function bendFlap(strips, angle, dir, loose) {
     const bend = 44 * Math.sin(rad(angle)) + loose, step = bend / (STRIPS - 1);
-    let before = 0;
+    let before = 0, last = 0;
     strips.forEach((s, i) => {
       const set = 13 * Math.exp(-i * .75) * Math.max(0, 1 - angle / 120);              // the crease remembers being folded
       const a = Math.max(1, Math.min(180, angle + set - bend / 2 + i * step));     // never through the table or the page
-      s.style.transform = `rotateX(${dir * (a - before)}deg)`;
-      s.style.setProperty('--shade', (.24 * Math.sin(rad(a))).toFixed(3));
+      put(s, 'transform', `rotateX(${dir * (a - before)}deg)`);
+const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];      // shade only the side that shows
+      put(near, 'opacity', (i ? last : dark).toFixed(2)); put(far, 'opacity', dark.toFixed(2)); last = dark;
       before = a;
     });
   }
 
   function render() {
-    env.style.visibility = $('#envShadow').style.visibility = v.envY > 1490 ? 'hidden' : 'visible';   // fully put away
+    put(env, 'visibility', v.envY > 1490 ? 'hidden' : 'visible'); put(envShadow, 'visibility', v.envY > 1490 ? 'hidden' : 'visible');   // fully put away
     env.classList.toggle('shut', v.flap < 8);                  // nothing inside shows while it is closed
     const air = Math.abs(Math.sin(rad(v.turn))) * 290 + Math.abs(v.envR) * 5;      // lifted off the table mid-turn
-    env.style.transform = `translate3d(${v.envX}px,${v.envY}px,${air}px) rotate(${v.envR}deg) rotateX(${v.tx}deg) rotateY(${v.turn + v.ty}deg)`;
-    envShadow.style.transform = `translate3d(${v.envX}px,${v.envY + air * .16}px,-20px) rotate(${v.envR}deg) scaleX(${Math.max(.05, Math.abs(Math.cos(rad(v.turn))))})`;
-    flap.style.transform = `translateZ(${14 - 15 * Math.min(1, v.flap / 180)}px) rotateX(${v.flap}deg)`;
-    letter.style.transform = `translate3d(${v.x}px,${v.y}px,${v.z}px) rotate(${v.r}deg)`;
-    topP.style.transform = `translateZ(${3 * v.top / 180}px)`;
-    botP.style.transform = `translateZ(${1.5 * v.bot / 180}px)`;
+    put(env, 'transform', `translate3d(${v.envX}px,${v.envY}px,${air}px) rotate(${v.envR}deg) rotateX(${v.tx}deg) rotateY(${v.turn + v.ty}deg)`);
+    put(envShadow, 'transform', `translate3d(${v.envX}px,${v.envY + air * .16}px,-20px) rotate(${v.envR}deg) scaleX(${Math.max(.05, Math.abs(Math.cos(rad(v.turn))))})`);
+    put(flap, 'transform', `translateZ(${14 - 15 * Math.min(1, v.flap / 180)}px) rotateX(${v.flap}deg)`);
+    put(letter, 'transform', `translate3d(${v.x}px,${v.y}px,${v.z}px) rotate(${v.r}deg)`);
+    put(topP, 'transform', `translateZ(${3 * v.top / 180}px)`);
+    put(botP, 'transform', `translateZ(${1.5 * v.bot / 180}px)`);
     bendFlap(topStrips, v.top, -1, spring.top.x);
     bendFlap(botStrips, v.bot, 1, spring.bot.x);
     if (!springing && !calm && (v.top !== spring.top.last || v.bot !== spring.bot.last)) {
@@ -283,12 +327,12 @@
     if (slices.length) drawPeel();
     for (const { k, el, turns } of THINGS) {
       const air = turns ? Math.abs(Math.sin(rad(v[k + 'f']))) * 110 : 0;
-      el.style.transform = `translate3d(${v[k + 'x']}px,${v[k + 'y']}px,${v[k + 'z'] + air}px) rotate(${v[k + 'r']}deg)` + (turns ? ` rotateY(${v[k + 'f']}deg)` : '');
+      put(el, 'transform', `translate3d(${v[k + 'x']}px,${v[k + 'y']}px,${v[k + 'z'] + air}px) rotate(${v[k + 'r']}deg)` + (turns ? ` rotateY(${v[k + 'f']}deg)` : ''));
     }
     const reach = a => Math.max(0, P * Math.cos(rad(a)));
-    shadow.style.top = 3 - reach(v.top) + 'px';
-    shadow.style.bottom = 3 - reach(v.bot) + 'px';
-    shadow.style.transform = `translate3d(0,${Math.max(0, v.z - 5) * .3}px,-1px)`;
+    put(shadow, 'top', 3 - reach(v.top) + 'px');
+    put(shadow, 'bottom', 3 - reach(v.bot) + 'px');
+    put(shadow, 'transform', `translate3d(0,${Math.max(0, v.z - 5) * .3}px,-1px)`);
   }
 
   function tween(to, ms, ease = t => 1 - (1 - t) ** 3, lag) {          // lag(key): the share of the time it waits first
@@ -381,7 +425,7 @@
   }
   function wear() {                                               // an opened envelope never looks new again
     used = true; env.classList.add('used');
-    $('#seal').setAttribute('transform', `rotate(${SKEW} 280 196)`);
+    BAKED ? $('#seal').style.transform = `rotate(${SKEW}deg)` : $('#seal').setAttribute('transform', `rotate(${SKEW} 280 196)`);
   }
   async function openFlap() {
     document.body.classList.remove('back-up');
@@ -457,7 +501,7 @@
           want = .15 * (1 - Math.exp(-want * 4));
           v.envX += (clamp(g.dx * .1, -22, 22) - v.envX) * .2; v.envY += (clamp(g.dy * .1, -22, 22) - v.envY) * .2;
         }
-        v.peel += (want - v.peel) * .28;                        // the adhesive resists a little
+        v.peel += (want - v.peel) * .4;                        // the adhesive resists a little
         v.kr = (used ? SKEW : 0) + Math.max(-7, Math.min(7, g.dx * .06)) * v.peel;
         Sound.peel?.(Math.abs(v.peel - old) * 320);
         if (v.peel > .97) { g.off = true; g.x0 = g.dx; g.y0 = g.dy; sealOff(); hint.classList.add('off'); }
@@ -591,7 +635,7 @@
     (function hand() {
       if (flip !== f) return;
       const want = f.base + Math.sign(f.dx) * roll(f.p);
-      v.turn += (want - v.turn) * .3;
+      v.turn += (want - v.turn) * .45;
       v.tx += (Math.max(-9, Math.min(9, -f.dy * .05)) - v.tx) * .15; v.ty *= .8;
       Sound.slide(Math.abs(v.turn - last) * .7); last = v.turn;
       render(); requestAnimationFrame(hand);
@@ -679,6 +723,11 @@
   }
   // Every slice of the letter shares that picture, which is far lighter to move than live text.
   async function bake() {
+    if (BAKED) {
+      letter.style.setProperty('--day', `url(${BAKED.img.day.src})`);
+      letter.style.setProperty('--night', `url(${BAKED.img.night.src})`);
+      return paste();
+    }
     const url = c => new Promise((ok, no) => c.toBlob(b => b ? ok(URL.createObjectURL(b)) : no(), 'image/png'));
     const rest = () => new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 200));
     const make = async (name, ...how) => {
@@ -689,6 +738,9 @@
     };
     await make('--day', '#17254f');
     await make('--night', '#10162e', true);
+    paste();
+  }
+  function paste() {
     letter.querySelectorAll('.writing').forEach(w => {
       const d = document.createElement('div');
       d.className = 'baked'; d.style.top = w.style.top; d.style.height = P * 3 + 'px';
@@ -704,7 +756,7 @@
       s.addColorStop(0, '#2b3f4a00'); s.addColorStop(.5, '#2b3f4a26'); s.addColorStop(.52, '#ffffff'); s.addColorStop(1, '#ffffff00');
       g.fillStyle = s; g.fillRect(0, y - 12, 520, 22);
     });
-    g.drawImage(penned('#17254f'), 0, 0, 520, P * 3);
+    g.drawImage(BAKED ? BAKED.img.day.el : penned('#17254f'), 0, 0, 520, P * 3);
     return c;
   }
   $('#keep').addEventListener('click', () => picture().toBlob(blob => {
@@ -748,7 +800,7 @@
   const strain = p => p <= 0 ? 0 : p < GRIP ? p * .5 : 15 * Math.exp(-(p - GRIP) / 16);
   function follow() {
     if (!drag || state !== 'open') return;
-    const d = drag, k = calm ? 1 : d.free ? .3 : .22, oldX = v.x, oldY = v.y;
+    const d = drag, k = calm ? 1 : d.free ? .45 : .36, oldX = v.x, oldY = v.y;
     const pull = -d.dy;
     if (!d.free) {
       if (pull > GRIP && !d.slipped) { d.slipped = true; Sound.crinkle(.3, .13); }
@@ -850,7 +902,7 @@
     })(last);
   }
 
-  THINGS.forEach(t => {
+  const handle = () => THINGS.forEach(t => {
     const { k, el, turns } = t, X = k + 'x', Y = k + 'y', Z = k + 'z', A = k + 'r', F = k + 'f';
     el.addEventListener('pointerdown', e => {
       if (busy || held || e.button || state !== 'read') return;
@@ -868,7 +920,7 @@
           render(); return requestAnimationFrame(carry);
         }
         const old = v[X];
-        v[X] += (h.x + h.dx - v[X]) * .35; v[Y] += (h.y + h.dy - v[Y]) * .35;
+        v[X] += (h.x + h.dx - v[X]) * .55; v[Y] += (h.y + h.dy - v[Y]) * .55;
         v[Z] += (115 - v[Z]) * .2;
         v[A] += (h.r + clamp((v[X] - old) * .7, -12, 12) - v[A]) * .15;
         render(); requestAnimationFrame(carry);
@@ -962,11 +1014,16 @@
 
   addEventListener('resize', () => { if (!drag) camera(); });
 
+  window.inMotion = () => busy || drag || grip || flip || held;      // the snow waits while something moves
+
   Promise.race([
     document.fonts.load('24px "Nothing You Could Do"').catch(() => {}),
     new Promise(r => setTimeout(r, 2500))
-  ]).then(() => { build(); render(); go('front'); scene.getBoundingClientRect(); document.body.classList.add('ready');
-    setTimeout(() => bake().catch(() => {}), calm ? 0 : 1400);      // once the envelope has landed
+  ]).then(async () => {
+    if (BAKED) await Promise.all(Object.values(BAKED.img).map(i => { i.el = new Image(); i.el.src = i.src; return i.el.decode().catch(() => {}); }));
+    Sound.warm();
+    build(); handle(); if (BAKED) bake(); render(); go('front'); scene.getBoundingClientRect(); document.body.classList.add('ready');
+    if (!BAKED) setTimeout(() => bake().catch(() => {}), calm ? 0 : 1400);      // once the envelope has landed
 
     if (calm) return;
     Object.assign(v, { envX: 620, envY: -980, envR: 38 }); render();       // an empty table, then it is slid across to her

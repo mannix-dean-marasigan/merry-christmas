@@ -13,7 +13,7 @@ const Sound = (() => {
   function gain(value, ...to) {
     const g = ctx.createGain(); g.gain.value = value; to.forEach(n => g.connect(n)); return g;
   }
-  function wake() {                       // browsers only allow sound after a click or tap
+  function wake(early) {                       // browsers only allow sound after a click or tap
     if (LETTER.sounds === false && !LETTER.music && !LETTER.song) return false;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -34,7 +34,7 @@ const Sound = (() => {
       desk = gain(1, level); send = gain(.2, room);
       desk.connect(send);
     }
-    if (ctx.state !== 'running' && !document.hidden) ctx.resume();
+    if (!early && ctx.state !== 'running' && !document.hidden) ctx.resume();
     return true;
   }
   const fx = () => LETTER.sounds !== false && wake();
@@ -209,7 +209,7 @@ const Sound = (() => {
   // Sounds that last as long as a hand keeps moving: a painted strip, heard only while `speed` is above 0.
   function moving(paint, { full, loud, dark, bright, slow, fast }) {
     let strip, run;
-    return speed => {
+    const feel = speed => {
       const s = Math.min(1, Math.max(0, speed || 0) / full), quiet = s < .004;
       if (!run) {
         if (quiet || !fx()) return;
@@ -230,6 +230,8 @@ const Sound = (() => {
       r.tone.frequency.setTargetAtTime(dark + (bright - dark) * s, t, .06);
       r.src.playbackRate.setTargetAtTime(slow + (fast - slow) * s, t, .08);
     };
+    feel.warm = () => { strip ||= paint(); };
+    return feel;
   }
   const slide = moving(() => {                         // paper on paper: tiny catches and slips
     const b = blank(3.7);
@@ -398,5 +400,7 @@ const Sound = (() => {
     if (ctx) document.hidden ? ctx.suspend() : ctx.resume();
     if (song) document.hidden ? song.pause() : song.play();
   });
-  return { strike, whoosh, land, crack, crinkle, slide, peel, pop, room, startMusic, stopMusic, toggle };
+  // Make the long sounds while the table is still empty, so the first touch has nothing to wait for.
+  const warm = () => { try { if (LETTER.sounds !== false && wake(true)) { slide.warm(); peel.warm(); } } catch {} };
+  return { warm, strike, whoosh, land, crack, crinkle, slide, peel, pop, room, startMusic, stopMusic, toggle };
 })();
