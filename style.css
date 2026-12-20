@@ -6,6 +6,7 @@
 }
 *{box-sizing:border-box;margin:0}
 html{background:var(--table);overflow:hidden}
+html,body{overscroll-behavior:none}      /* pulling down must not reload the page */
 html.scrolls{overflow:hidden auto}
 body{position:relative;display:flow-root;min-height:100dvh;font-family:var(--hand);color:var(--slate);background:var(--grain)}
 
@@ -126,6 +127,9 @@ body:not(.ready) :is(#stage,#scene){transition:none}
   #candle svg{width:44px}
   #sound{position:absolute;top:14px}
 }
+@media (max-width:999px) and (orientation:landscape){      /* the label goes under the candle, clear of the envelope */
+  #candle{display:grid;gap:4px}
+}
 @media (prefers-reduced-motion:reduce){.night #dusk,.night #flame{animation:none}}
 
 /* the seal peels off in slices that curl, adhesive side showing */
@@ -154,8 +158,16 @@ body:not(.ready) :is(#stage,#scene){transition:none}
 
 #scene,button{user-select:none;-webkit-user-select:none}
 
-body:not(.reading) #hint{cursor:default;white-space:normal;width:max-content;max-width:94vw}
+body:not(.reading) #hint{cursor:default;white-space:pre-line;width:max-content;max-width:94vw}
 #env.shut :is(.inside,.flapIn){visibility:hidden}
+
+/* held up to the light: the paper glows and what is inside shows as a shadow */
+.glow{position:absolute;inset:0;border-radius:5px;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;backface-visibility:hidden;transform:translateZ(26px);
+  background:radial-gradient(ellipse 75% 85% at 50% 38%,#ffc9a0d9,#ff9c7db3 45%,#ee6a5f66 80%,#d8484a33);
+  -webkit-mask:radial-gradient(circle at 280px 196px,#0000 37px,#000 39px);mask:radial-gradient(circle at 280px 196px,#0000 37px,#000 39px)}
+.glow.fore{transform:rotateY(180deg) translateZ(3px);-webkit-mask:none;mask:none}
+.glow.fore>div{position:absolute;inset:0;transform:scaleX(-1)}
+.glow img{position:absolute;left:0;top:0;width:560px;height:380px;max-width:none;will-change:transform}
 
 /* an envelope that has been opened before */
 #waxMark{opacity:0}

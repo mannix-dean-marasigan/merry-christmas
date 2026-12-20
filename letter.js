@@ -17,7 +17,7 @@ const LETTER = {
 
   // More things tucked inside. Use "" or false to leave one out.
   photo2: "photo2.jpg",
-  photo2Caption: "Us",
+  photo2Caption: "CEO & CMO",
   photo2Note: "",
   ticket: "",                // a ticket stub, e.g. { title: "Admit one", line: "Where", date: "When" }
   flower: false,             // a pressed flower
@@ -44,5 +44,5 @@ I hope you know that, just because you could be more, does not mean that you are
 
 I think it's safe to say that I made a new best friend before this year ends. I'm always here for you if you need anything.`,
   signature: "Mannix",
-  ps: ""                     // for example "P.S. ..."
+  ps: "P.S. Yes, I really wrote you a whole essay, and no, it's not AI. You know I use AI for everything, so that's how you know this one is special."
 };

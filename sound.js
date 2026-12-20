@@ -153,6 +153,21 @@ const Sound = (() => {
     paper(b, .004, .09, a * .22, 5, t => 1 - t);
     play(b);
   };
+  const thuds = [];
+  const thud = () => {                                 // what is inside slides up against the end of the envelope
+    const b = blank(.26), a = .13 * rnd(.85, 1.15), k = rnd(.9, 1.12), pan = rnd(-.3, .3);
+    ring(b, .003, 172 * k, .016, a * .55, pan); ring(b, .003, 310 * k, .01, a * .4, pan);
+    snap(b, .002, rnd(700, 1050), .005, a, pan, .9);
+    snap(b, rnd(.014, .03), rnd(1500, 2300), .0016, a * .5, -pan, 1.6);    // the photos catch up with the letter
+    paper(b, .004, .14, a * .4, 6, t => (1 - t) ** 1.4);
+    return buffer(b);
+  };
+  const knock = (hard = 1) => {
+    if (!fx()) return;
+    if (thuds.length < 5) thuds.push(thud());
+    play(thuds[Math.floor(Math.random() * thuds.length)], 0, desk, hard);
+    navigator.userActivation?.hasBeenActive && navigator.vibrate?.(8);
+  };
   const crack = () => {                                // the wax lets go, then crumbs fall on the table
     if (!fx()) return;
     const b = blank(1.6), k = rnd(.92, 1.1);
@@ -401,6 +416,6 @@ const Sound = (() => {
     if (song) document.hidden ? song.pause() : song.play();
   });
   // Make the long sounds while the table is still empty, so the first touch has nothing to wait for.
-  const warm = () => { try { if (LETTER.sounds !== false && wake(true)) { slide.warm(); peel.warm(); } } catch {} };
-  return { warm, strike, whoosh, land, crack, crinkle, slide, peel, pop, room, startMusic, stopMusic, toggle };
+  const warm = () => { try { if (LETTER.sounds !== false && wake(true)) { slide.warm(); peel.warm(); while (thuds.length < 5) thuds.push(thud()); } } catch {} };
+  return { warm, strike, whoosh, land, knock, crack, crinkle, slide, peel, pop, room, startMusic, stopMusic, toggle };
 })();

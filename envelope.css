@@ -6,3 +6,7 @@
 .address .from,.address .to{color:#fbf4f1;filter:url(#whiteInk);text-shadow:0 .6px .5px #3d0a1566}
 .address .stamp{right:16px;top:18px;width:108px}
 .address .postmark{right:38px;top:34px;width:214px;opacity:.94;transform:rotate(-7deg)}
+/* picked up off the table, its shadow goes wide and soft */
+#envShadow::after{content:"";position:absolute;inset:34px;border-radius:8px;background:#22323b52;box-shadow:0 0 34px 34px #22323b52;opacity:0;transition:opacity .25s}
+#envShadow.aloft{background:none;box-shadow:none}
+#envShadow.aloft::after{opacity:1}

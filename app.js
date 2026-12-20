@@ -8,7 +8,7 @@
   const REST = 5;              // a creased page never lies perfectly flat
   let LIFT = 172;              // a loose fold springs up a little, and more once it has been opened before
   let P = 300, restY = 0, scale = 1, state = 'front', busy = false, drag = null, used = false;
-  const START = { turn: 180, envX: 0, envY: 0, envR: 0, tx: 0, ty: 0, flap: 0, x: 0, y: 0, r: 0, z: 5, top: 180, bot: 180, peel: 0, curl: 1, kx: 0, ky: 0, kz: 0, kr: 0 };
+  const START = { turn: 180, envX: 0, envY: 0, envR: 0, tx: 0, ty: 0, flap: 0, x: 0, y: 0, r: 0, z: 5, top: 180, bot: 180, peel: 0, curl: 1, kx: 0, ky: 0, kz: 0, kr: 0, up: 0, glow: 0 };
   const v = { ...START };
   const SKEW = 5, LOOSE = 2.4;       // once used, the seal goes back a little crooked and the flap never quite shuts
 
@@ -53,7 +53,7 @@
   function sealedHint() {
     const now = new Date(), sleeps = Math.round((opens - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
     const day = opens.toLocaleDateString('en', { month: 'long', day: 'numeric' });
-    return `Sealed until ${day}. ${sleeps} more sleep${sleeps === 1 ? '' : 's'}.`;
+    return `${sleeps} more sleep${sleeps === 1 ? '' : 's'} until ${day}.\nShake it, or lift it to the light.`;
   }
 
   /* ---------- writing ---------- */
@@ -168,6 +168,7 @@
       $('#flower').insertAdjacentHTML('beforeend', art);
     }
 
+    const twig = $('#sprig') ? $('#sprig').innerHTML : '';
     if (BAKED) swap();
     buildPeel();
 
@@ -175,9 +176,9 @@
     text.classList.add('measure');
     document.body.append(text);
     let size = 24;
-    do text.style.fontSize = size + 'px'; while (text.offsetHeight > 345 * 3 && --size >= 15);
-    if (text.offsetHeight > 345 * 3) console.warn('The letter is too long for one sheet. Trim it a little.');
-    P = BAKED ? BAKED.P : Math.min(345, Math.max(260, Math.ceil(text.offsetHeight / 3)));
+    do text.style.fontSize = size + 'px'; while (text.offsetHeight > 343 * 3 && --size >= 15);
+    if (text.offsetHeight > 343 * 3) console.warn('The letter is too long for one sheet. Trim it a little.');
+    P = BAKED ? BAKED.P : Math.min(343, Math.max(260, Math.ceil(text.offsetHeight / 3 / STRIPS) * STRIPS));
     text.remove();
     text.classList.remove('measure');
     master = text;
@@ -186,6 +187,7 @@
     letter.style.top = -P / 2 + 'px';
     restY = -190 + 18 + P / 2;
     START.y = v.y = restY;
+    buildGlow(twig);
     const slice = (face, offset) => {          // the same page of writing, seen through one window of it
       const t = text.cloneNode(true);
       t.style.top = -offset + 'px';
@@ -221,6 +223,54 @@
       + (LETTER.photo2 ? '\n\nThere is a second photo. ' + (LETTER.photo2Caption || '') + (LETTER.photo2Note ? '\n\nOn the back: ' + LETTER.photo2Note : '') : '')
       + (LETTER.ticket ? '\n\nA ticket stub: ' + [LETTER.ticket.title, LETTER.ticket.line, LETTER.ticket.date].filter(Boolean).join(', ') : '')).split(/\n\s*\n/).forEach(t => {
       const p = document.createElement('p'); p.textContent = t; plain.append(p);
+    });
+  }
+
+  /* ---------- held up to the light ---------- */
+  const glows = [], loads = [], load = { x: 0, y: 0, vx: 0, vy: 0, ex: 0, ey: 0, at: 0, hit: 0 };
+  function buildGlow(twig) {
+    const art = (inner, blur) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 560 380"><filter id="b" x="-.1" y="-.1" width="1.2" height="1.2"><feGaussianBlur stdDeviation="${blur}"/></filter>${inner}</svg>`);
+    const tint = '#5a0d1e', cy = 18 + P / 2;
+    const seams = art(`<g filter="url(#b)"><path d="M0 0 262 205q18 13 36 0L560 0z" fill="${tint}" opacity=".13"/><path d="M0 380 262 198q18-12 36 0L560 380z" fill="${tint}" opacity=".1"/></g>`, .8);
+    const sheet = art(`<rect x="20" y="18" width="520" height="${P}" rx="2" fill="${tint}" opacity=".3" filter="url(#b)"/>`, 1.6);
+    const loose = art(`<g filter="url(#b)">` + THINGS.filter(t => t.turns).map(t =>
+      `<g transform="translate(${280 + t.from[0] * 3.2} ${cy + t.from[1]}) rotate(${t.from[2]})" fill="${tint}"><rect x="-105" y="-124" width="210" height="248" rx="3" opacity=".3"/><rect x="-93" y="-112" width="186" height="186" opacity=".3"/></g>`).join('')
+      + (twig ? `<g transform="translate(150 ${cy + 10}) rotate(12) translate(-60 -120)" fill="none" opacity=".5">${twig.replace(/stroke="#[0-9a-f]+"/g, `stroke="${tint}"`)}</g>` : '') + '</g>', 2.2);
+    ['', ' fore'].forEach(side => {
+      const el = document.createElement('div'), box = document.createElement('div');
+      el.className = 'glow' + side;
+      const [, a, b] = [seams, sheet, loose].map(src => { const i = new Image(); i.alt = ''; i.draggable = false; i.src = src; box.append(i); return i; });
+      el.append(box); env.append(el); glows.push(el); loads.push([a, b]);
+    });
+  }
+  // The letter lies loose in the envelope: it lags behind every move and knocks against the ends.
+  function rattle() {
+    const now = performance.now(), dt = Math.min(.04, Math.max(.004, (now - load.at) / 1000)), l = load;
+    const ex = (v.envX - l.ex) / dt, ey = (v.envY - l.ey) / dt;             // how fast the envelope itself is moving
+    if (now - l.at > 200) { l.wx = l.wy = 0; } else { l.vx -= (ex - l.wx) * .55; l.vy -= (ey - l.wy) * .55; l.wx = ex; l.wy = ey; }
+    l.at = now; l.ex = v.envX; l.ey = v.envY;
+    l.vy += 700 * v.up * dt;                                                // held up, it sinks to the bottom
+    const slow = Math.exp(-dt * 6); l.vx *= slow; l.vy *= slow;
+    l.x += l.vx * dt; l.y += l.vy * dt;
+    let hit = 0;
+    const wall = (p, s, low, high) => {
+      if (l[p] >= low && l[p] <= high) return;
+      l[p] = clamp(l[p], low, high); hit = Math.max(hit, Math.abs(l[s])); l[s] *= -.22;
+    };
+    wall('x', 'vx', -16, 16); wall('y', 'vy', -10, 362 - P - 8);
+    Sound.slide(hit ? 0 : Math.min(24, Math.hypot(l.vx, l.vy) * .03));
+    if (hit > 190 && now - l.hit > 75) {
+      l.hit = now; Sound.knock(Math.min(1.25, .3 + hit / 1300));
+      v.envR += clamp(l.vx * .012, -1.6, 1.6);                              // and the hand feels it
+    }
+  }
+  function drawGlow() {
+    glows.forEach((el, i) => {
+      const on = v.glow > .01 && (Math.cos(rad(v.turn)) > 0) === !i;         // only the side that faces her
+      put(el, 'visibility', on ? 'visible' : 'hidden'); put(el, 'opacity', on ? v.glow.toFixed(3) : 0);
+      if (!on) return;
+      put(loads[i][0], 'transform', `translate(${load.x.toFixed(1)}px,${load.y.toFixed(1)}px)`);
+      put(loads[i][1], 'transform', `translate(${(load.x * 1.7).toFixed(1)}px,${(load.y * 1.15).toFixed(1)}px) rotate(${(load.x * .12).toFixed(2)}deg)`);
     });
   }
 
@@ -312,9 +362,10 @@ const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];    
   function render() {
     put(env, 'visibility', v.envY > 1490 ? 'hidden' : 'visible'); put(envShadow, 'visibility', v.envY > 1490 ? 'hidden' : 'visible');   // fully put away
     env.classList.toggle('shut', v.flap < 8);                  // nothing inside shows while it is closed
-    const air = Math.abs(Math.sin(rad(v.turn))) * 290 + Math.abs(v.envR) * 5;      // lifted off the table mid-turn
+    const air = Math.abs(Math.sin(rad(v.turn))) * 290 + Math.abs(v.envR) * 5 + v.up * 130;      // lifted off the table mid-turn
     put(env, 'transform', `translate3d(${v.envX}px,${v.envY}px,${air}px) rotate(${v.envR}deg) rotateX(${v.tx}deg) rotateY(${v.turn + v.ty}deg)`);
     put(envShadow, 'transform', `translate3d(${v.envX}px,${v.envY + air * .16}px,-20px) rotate(${v.envR}deg) scaleX(${Math.max(.05, Math.abs(Math.cos(rad(v.turn))))})`);
+    envShadow.classList.toggle('aloft', v.up > .2);
     put(flap, 'transform', `translateZ(${14 - 15 * Math.min(1, v.flap / 180)}px) rotateX(${v.flap}deg)`);
     put(letter, 'transform', `translate3d(${v.x}px,${v.y}px,${v.z}px) rotate(${v.r}deg)`);
     put(topP, 'transform', `translateZ(${3 * v.top / 180}px)`);
@@ -325,6 +376,7 @@ const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];    
       springing = true; clock = performance.now(); requestAnimationFrame(flutter);
     }
     if (slices.length) drawPeel();
+    if (glows.length) drawGlow();
     for (const { k, el, turns } of THINGS) {
       const air = turns ? Math.abs(Math.sin(rad(v[k + 'f']))) * 110 : 0;
       put(el, 'transform', `translate3d(${v[k + 'x']}px,${v[k + 'y']}px,${v[k + 'z'] + air}px) rotate(${v[k + 'r']}deg)` + (turns ? ` rotateY(${v[k + 'f']}deg)` : ''));
@@ -448,12 +500,24 @@ const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];    
     await sealOff();
     await tween({ kz: 55, kx: v.kx - Math.cos(rad(edgeAt)) * 26, ky: v.ky - Math.sin(rad(edgeAt)) * 26, curl: .07, kr: -6 }, 320);
   }
-  const breakSeal = () => locked() ? tease(60) : act(async () => {
+  const breakSeal = () => locked() ? peek() : act(async () => {
     aim.x = aim.y = 0;
     env.classList.add('peeling');
     await tween({ tx: 0, ty: 0 }, 120);
     await finishPeel();
     await openFlap();
+  });
+  // With a keyboard: pick it up, shake it twice, hold it to the light, put it down.
+  const peek = () => act(async () => {
+    let on = true;
+    (function inside() { if (on) { rattle(); requestAnimationFrame(inside); } })();
+    await tween({ envY: -90, up: 1 }, 420, inOut);
+    for (const x of [70, -70, 60, -40]) await tween({ envX: x }, 130, inOut);
+    await tween({ envX: 0, envY: -130, envR: 0, glow: 1 }, 600, inOut);
+    await wait(2200);
+    on = false; Sound.slide(0);
+    await tween({ envX: 0, envY: 0, envR: 0, up: 0, glow: 0 }, 520, inOut);
+    Sound.land(); hint.classList.remove('off');
   });
   // Lift one edge for a moment to show that it peels.
   async function tease(at) {
@@ -630,10 +694,20 @@ const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];    
     document.body.classList.add('peel-held');
     const r = env.getBoundingClientRect();
     const f = flip = { id: e.pointerId, px: e.clientX, py: e.clientY, dx: 0, dy: 0, p: 0, base: state === 'front' ? 180 : 0, side: e.clientX < r.left + r.width / 2 ? 1 : -1, moved: false };
+    f.roof = Math.max(80, r.top / scale + 60); f.high = Math.min(160, f.roof);       // never out of sight
     aim.x = aim.y = 0;
     let last = v.turn;
     (function hand() {
       if (flip !== f) return;
+      if (f.lift) {                                             // up off the table, wherever the hand goes
+        v.turn += (f.base - v.turn) * .25; v.tx *= .85; v.ty *= .85;
+        const was = v.envX;
+        v.envX += (f.dx - v.envX) * .42; v.envY += (Math.max(-f.roof, f.dy) - v.envY) * .42;
+        v.up += (1 - v.up) * .16;
+        v.envR += (clamp((v.envX - was) * .22, -7, 7) - v.envR) * .2;
+        v.glow += (clamp((-v.envY / f.high - .25) / .55, 0, 1) - v.glow) * .14;          // the light comes from above
+        rattle(); render(); return requestAnimationFrame(hand);
+      }
       const want = f.base + Math.sign(f.dx) * roll(f.p);
       v.turn += (want - v.turn) * .45;
       v.tx += (Math.max(-9, Math.min(9, -f.dy * .05)) - v.tx) * .15; v.ty *= .8;
@@ -645,13 +719,25 @@ const dark = .24 * Math.sin(rad(a)), [near, far] = s.shades[a > 90 ? 1 : 0];    
     if (!flip || e.pointerId !== flip.id) return;
     flip.dx = (e.clientX - flip.px) / scale; flip.dy = (e.clientY - flip.py) / scale;
     flip.p = Math.max(0, Math.abs(flip.dx) - 5) / 430;
-    if (Math.hypot(flip.dx, flip.dy) > 6) flip.moved = true;
+    if (flip.lift) return;
+    const f = flip, now = performance.now();
+    if (!f.moved && Math.hypot(f.dx, f.dy) > 8) { f.moved = true; f.lift = Math.abs(f.dy) > Math.abs(f.dx) * 1.2; f.far = f.dx; f.way = Math.sign(f.dx); f.turns = []; }
+    if (f.moved && !f.lift) {                                   // quick changes of direction are a shake, not a turn
+      if ((f.dx - f.far) * f.way > 0) f.far = f.dx;
+      else if (Math.abs(f.dx - f.far) > 22) { f.way *= -1; f.far = f.dx; f.turns.push(now); }
+      const t = f.turns; if (t.length > 1 && now - t[t.length - 2] < 700) f.lift = true;
+    }
+    if (f.lift) { hint.classList.add('off'); Sound.slide(0); Sound.crinkle(.2, .06); }
   });
   const endTurn = e => {
     if (!flip || e.pointerId !== flip.id) return;
     const f = flip, over = e.type === 'pointerup' && f.p > .42; flip = null;
     document.body.classList.remove('peel-held'); Sound.slide(0);
     if (!f.moved) return state === 'front' ? stir(f.side) : tween({ tx: 5 }, 160).then(() => { if (!busy && !grip && !flip) tween({ tx: 0 }, 360, back); });
+    if (f.lift) return act(async () => {
+      await tween({ envX: 0, envY: 0, envR: 0, up: 0, glow: 0, turn: f.base, tx: 0, ty: 0 }, 480, inOut);
+      Sound.land(); hint.classList.remove('off');
+    });
     act(async () => {
       if (over) {
         Sound.whoosh(.7);
