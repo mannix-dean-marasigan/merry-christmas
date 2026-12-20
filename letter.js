@@ -44,5 +44,5 @@ I hope you know that, just because you could be more, does not mean that you are
 
 I think it's safe to say that I made a new best friend before this year ends. I'm always here for you if you need anything.`,
   signature: "Mannix",
-  ps: "P.S. Yes, I really wrote you a whole essay, and no, it's not AI. You know I use AI for everything, so that's how you know this one is special."
+  ps: "P.S. I use AI for everything, but not for this one."
 };
