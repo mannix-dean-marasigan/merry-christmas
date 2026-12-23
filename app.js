@@ -46,12 +46,14 @@
   };
 
   /* ---------- sealed until the day ---------- */
-  const [oy, om, od] = (LETTER.openOn || '').split('-').map(Number);
-  const opens = oy ? new Date(oy, om - 1, od) : null;             // midnight where she is
+  const [oy, om, od, oh = 0, omin = 0] = (LETTER.openOn || '').split(/[-\s:]+/).map(Number);
+  const opens = oy ? new Date(oy, om - 1, od, oh, omin) : null;   // by the clock where she is
   const early = new URLSearchParams(location.search).has('open'); // add ?open to the address to try it before then
   const locked = () => !!opens && !early && new Date() < opens;
   function sealedHint() {
-    const now = new Date(), sleeps = Math.round((opens - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    const now = new Date(), sleeps = Math.round((new Date(oy, om - 1, od) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    const time = oh || omin ? opens.toLocaleTimeString('en', { hour: 'numeric', minute: omin ? '2-digit' : undefined, hour12: true }).replace(/\s/g, ' ') : '';
+    if (sleeps < 1) return `Opens ${oh >= 18 ? 'tonight' : 'today'} at ${time}.\nShake it, or lift it to the light.`;
     const day = opens.toLocaleDateString('en', { month: 'long', day: 'numeric' });
     return `${sleeps} more sleep${sleeps === 1 ? '' : 's'} until ${day}.\nShake it, or lift it to the light.`;
   }

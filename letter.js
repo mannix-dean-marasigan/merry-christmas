@@ -23,9 +23,10 @@ const LETTER = {
   flower: false,             // a pressed flower
   sprig: true,               // a sprig of spruce
 
-  // The seal will not peel before this day (year-month-day), counted from midnight where she is.
+  // The seal will not peel before this day and time (year-month-day hour:minute, 24-hour clock), by the clock
+  // on her phone. Without a time it means midnight.
   // To try the whole letter before then, add ?open to the end of the address. Use "" for no waiting.
-  openOn: "2026-12-25",
+  openOn: "2026-12-24 21:00",
 
   // A blank card she can write back on. replyTo can be an email address, a phone number, or a chat link
   // such as "https://m.me/yourname". Anyone with the page can read it. Left empty, she copies her message instead.
