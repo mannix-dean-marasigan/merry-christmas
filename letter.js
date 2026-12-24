@@ -43,7 +43,7 @@ Yk this is our last Christmas as a child, and adults na tayo next Christmas, so 
 
 I hope you know that, just because you could be more, does not mean that you are not enough. I'm really proud of you Noelle.
 
-You're the best business partner, one of the best teammates, and one of my best friends. I'm really lucky I got all of that in one person. I'm always here for you if you need anything.`,
+You're the best business partner and one of the best teammates I've had. Somewhere along the way, you became one of my best friends too. I'm really lucky I got all of that in one person. I'm always here for you if you need anything.`,
   signature: "Mannix",
   ps: "P.S. I use AI for everything, but not for this one."
 };
